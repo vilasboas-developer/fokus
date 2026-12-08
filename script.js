@@ -5,8 +5,7 @@ const curtoBt = document.querySelector('.app__card-button--curto')
 const longoBt = document.querySelector('.app__card-button--longo')
 const banner = document.querySelector('.app__image')
 const titulo = document.querySelector('.app__title')
-const displayTempo = document.querySelector('#timer')
-const botaoIniciar = document.querySelector('#start-pause')
+const botoes = document.querySelectorAll('.app__card-button')
 
 const duracaoFoco = 1500
 const duracaoDescansoCurto = 300
@@ -14,19 +13,26 @@ const duracaoDescansoLongo = 900
 
 focoBt.addEventListener('click', () => {
   alterarContexto('foco')
+  focoBt.classList.add('active')
 })
 
 curtoBt.addEventListener('click', () => {
   alterarContexto('descanso-curto')
+  curtoBt.classList.add('active')
 })
 
 longoBt.addEventListener('click', () => {
   alterarContexto('descanso-longo')
+  longoBt.classList.add('active')
 })
 
 function alterarContexto(contexto) {
   html.setAttribute('data-contexto', contexto)
   banner.setAttribute('src', `/imagens/${contexto}.png`)
+
+  botoes.forEach((contexto) => {
+    contexto.classList.remove('active')
+  })
 
   switch (contexto) {
     case 'foco':
