@@ -7,8 +7,13 @@ const ulTarefas = document.querySelector('.app__section-task-list')
 const formCancelarTarefa = document.querySelector(
   '.app__form-footer__button--cancel'
 )
+const paragrafoDescricaoTarefa = document.querySelector(
+  '.app__section-active-task-description'
+)
 
 const tarefas = JSON.parse(localStorage.getItem('tarefas')) || []
+let tarefaSelecionada = null
+let liTarefaSelecionada = null
 
 function atualizarTarefas() {
   localStorage.setItem('tarefas', JSON.stringify(tarefas))
@@ -41,11 +46,18 @@ function criarElementoTarefa(tarefa) {
   botao.classList.add('app_button-edit')
 
   botao.onclick = () => {
-    const novaDescricao = prompt('Qual é o novo nome da tarefa?')
+    // debugger
+    let novaDescricao = prompt('Qual é o novo nome da tarefa?')
+    // console.log('Nova descrição da terafa: ', novaDescricao)
+    while (novaDescricao === '') {
+      alert('Insira alguma coisa ou cancele a operação!')
+      novaDescricao = prompt('Qual é o novo nome da tarefa?')
+    }
     if (novaDescricao) {
       paragrafo.textContent = novaDescricao
       tarefa.descricao = novaDescricao
       atualizarTarefas()
+      alert('Tarefa atualizada com sucesso!')
     }
   }
 
@@ -54,6 +66,24 @@ function criarElementoTarefa(tarefa) {
 
   botao.append(imagemBotao)
   li.append(svg, paragrafo, botao)
+
+  li.onclick = () => {
+    document
+      .querySelectorAll('.app__section-task-list-item-active')
+      .forEach((elemento) => {
+        elemento.classList.remove('app__section-task-list-item-active')
+      })
+    if (tarefaSelecionada == tarefa) {
+      paragrafoDescricaoTarefa.textContent = ''
+      tarefaSelecionada = null
+      liTarefaSelecionada = null
+      return
+    }
+    tarefaSelecionada = tarefa
+    liTarefaSelecionada = li
+    paragrafoDescricaoTarefa.textContent = tarefa.descricao
+    li.classList.add('app__section-task-list-item-active')
+  }
 
   return li
 }
@@ -86,4 +116,12 @@ formCancelarTarefa.addEventListener('click', () => {
 tarefas.forEach((tarefa) => {
   const elementoTarefa = criarElementoTarefa(tarefa)
   ulTarefas.append(elementoTarefa)
+})
+
+document.addEventListener('FocoFinalizado', () => {
+  if (tarefaSelecionada && liTarefaSelecionada) {
+    liTarefaSelecionada.classList.remove('app__section-task-list-item-active')
+    liTarefaSelecionada.classList.add('app__section-task-list-item-complete')
+    liTarefaSelecionada.querySelector('button').setAttribute('disabled', 'disabled')
+  }
 })
